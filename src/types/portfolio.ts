@@ -49,6 +49,7 @@ export interface Experience {
 
 export interface SkillCategory {
   category: string;
+  mobileLabel?: string;
   iconName: string;
   skills: {
     name: string;

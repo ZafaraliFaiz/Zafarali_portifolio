@@ -522,7 +522,33 @@ export const BackgroundCanvas: React.FC = () => {
     // alone and let the lightweight CSS backgrounds do the work.
     if (isMobile) {
       canvas.style.display = "none";
+
+      // Keep the mobile glyph layer alive with a tiny transform-only scroll
+      // loop. This preserves the desktop upward drift without restarting the
+      // expensive canvas/starfield renderer on touch devices.
+      let glyphFrame: number | null = null;
+      const updateMobileGlyphs = () => {
+        glyphFrame = null;
+        const scrollY = window.scrollY;
+
+        for (let i = 0; i < 8; i++) {
+          const el = glyphRefs.current[i];
+          if (!el) continue;
+          el.style.transform = `translate3d(0, ${-scrollY * TECH_GLYPHS[i].scrollRate}px, 0)`;
+        }
+      };
+      const handleMobileScroll = () => {
+        if (glyphFrame === null) {
+          glyphFrame = requestAnimationFrame(updateMobileGlyphs);
+        }
+      };
+
+      window.addEventListener("scroll", handleMobileScroll, { passive: true });
+      updateMobileGlyphs();
+
       return () => {
+        window.removeEventListener("scroll", handleMobileScroll);
+        if (glyphFrame !== null) cancelAnimationFrame(glyphFrame);
         canvas.style.display = "";
       };
     }

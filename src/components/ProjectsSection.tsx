@@ -282,7 +282,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   return (
     <section
       id="projects"
-      className="pt-8 sm:pt-10 pb-20 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20"
+      className="pt-8 sm:pt-10 pb-20 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
@@ -309,7 +309,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <div
               role="tablist"
               aria-label="Portfolio Showcase Views"
-              className="inline-flex items-center p-1.5 rounded-2xl bg-[#FFFDF9] border border-[#EADBCA] shadow-md backdrop-blur-md gap-1.5 max-w-full overflow-x-auto"
+              className="grid grid-cols-3 md:inline-flex items-stretch p-1.5 rounded-2xl bg-[#FFFDF9] border border-[#EADBCA] shadow-md backdrop-blur-md gap-1.5 w-full md:w-auto max-w-full overflow-hidden"
             >
               <button
                 role="tab"
@@ -317,14 +317,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 aria-selected={showcaseTab === "projects"}
                 aria-controls="panel-projects"
                 onClick={() => setShowcaseTab("projects")}
-                className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black transition-all ${
+                className={`min-w-0 flex items-center justify-center gap-1.5 px-1.5 sm:px-5 py-2.5 rounded-xl font-mono text-[10px] sm:text-sm font-black text-center leading-tight transition-all ${
                   showcaseTab === "projects"
                     ? "bg-gradient-to-r from-[#059669] to-[#047857] text-white shadow-md shadow-emerald-600/25 scale-[1.02]"
                     : "text-stone-600 hover:text-[#065F46] hover:bg-[#FAF3E7]"
                 }`}
               >
                 <FolderGit2 className="w-4 h-4 text-white" />
-                <span>Projects ({PROJECTS.length})</span>
+                <span className="truncate sm:whitespace-nowrap">Projects ({PROJECTS.length})</span>
               </button>
 
               <button
@@ -333,14 +333,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 aria-selected={showcaseTab === "credentials"}
                 aria-controls="panel-credentials"
                 onClick={() => setShowcaseTab("credentials")}
-                className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black transition-all ${
+                className={`min-w-0 flex items-center justify-center gap-1.5 px-1.5 sm:px-5 py-2.5 rounded-xl font-mono text-[10px] sm:text-sm font-black text-center leading-tight transition-all ${
                   showcaseTab === "credentials"
                     ? "bg-gradient-to-r from-[#059669] to-[#047857] text-white shadow-md shadow-emerald-600/25 scale-[1.02]"
                     : "text-stone-600 hover:text-[#065F46] hover:bg-[#FAF3E7]"
                 }`}
               >
                 <Award className="w-4 h-4" />
-                <span>Credentials &amp; Research</span>
+                <span className="truncate sm:whitespace-nowrap">Credentials &amp; Research</span>
               </button>
 
               <button
@@ -349,14 +349,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 aria-selected={showcaseTab === "tech-stack"}
                 aria-controls="panel-tech-stack"
                 onClick={() => setShowcaseTab("tech-stack")}
-                className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black transition-all ${
+                className={`min-w-0 flex items-center justify-center gap-1.5 px-1.5 sm:px-5 py-2.5 rounded-xl font-mono text-[10px] sm:text-sm font-black text-center leading-tight transition-all ${
                   showcaseTab === "tech-stack"
                     ? "bg-gradient-to-r from-[#059669] to-[#047857] text-white shadow-md shadow-emerald-600/25 scale-[1.02]"
                     : "text-stone-600 hover:text-[#065F46] hover:bg-[#FAF3E7]"
                 }`}
               >
                 <Code2 className="w-4 h-4" />
-                <span>Tech Stack ({allSkills.length})</span>
+                <span className="truncate sm:whitespace-nowrap">Tech Stack ({allSkills.length})</span>
               </button>
             </div>
           </div>
@@ -390,10 +390,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </div>
 
               {/* Showcasing Template Mode Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#FAF3E7] border border-[#EADBCA] overflow-x-auto self-stretch md:self-auto justify-center">
+              <div className="grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-xl bg-[#FAF3E7] border border-[#EADBCA] overflow-hidden self-stretch md:self-auto justify-center">
                 <button
                   onClick={() => setTemplateMode("deck-flip")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all whitespace-nowrap ${
+                  className={`min-w-0 flex items-center justify-center gap-1 px-1.5 md:px-3 py-1.5 rounded-lg text-[10px] md:text-xs font-mono font-bold text-center leading-tight transition-all ${
                     templateMode === "deck-flip"
                       ? "bg-[#FFFDF9] text-stone-900 shadow-xs border border-[#EADBCA]"
                       : "text-stone-600 hover:text-stone-900"
@@ -401,12 +401,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   title="Card Deck Flip: 3D interactive flip revealing architectural blueprints"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-[#059669]" />
-                  <span>3D Deck Flip</span>
+                  <span className="truncate">3D Deck Flip</span>
                 </button>
 
                 <button
                   onClick={() => setTemplateMode("stacking")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all whitespace-nowrap ${
+                  className={`min-w-0 flex items-center justify-center gap-1 px-1.5 md:px-3 py-1.5 rounded-lg text-[10px] md:text-xs font-mono font-bold text-center leading-tight transition-all ${
                     templateMode === "stacking"
                       ? "bg-[#FFFDF9] text-stone-900 shadow-xs border border-[#EADBCA]"
                       : "text-stone-600 hover:text-stone-900"
@@ -414,12 +414,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   title="Stacking Slider: 3D stacked cards with swipe depth"
                 >
                   <Layers className="w-3.5 h-3.5 text-[#047857]" />
-                  <span>Stacking Deck</span>
+                  <span className="truncate">Stacking Deck</span>
                 </button>
 
                 <button
                   onClick={() => setTemplateMode("grid")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all whitespace-nowrap ${
+                  className={`min-w-0 flex items-center justify-center gap-1 px-1.5 md:px-3 py-1.5 rounded-lg text-[10px] md:text-xs font-mono font-bold text-center leading-tight transition-all ${
                     templateMode === "grid"
                       ? "bg-[#FFFDF9] text-stone-900 shadow-xs border border-[#EADBCA]"
                       : "text-stone-600 hover:text-stone-900"
@@ -427,7 +427,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   title="Architectural Grid: Standard multi-column overview"
                 >
                   <LayoutGrid className="w-3.5 h-3.5 text-[#059669]" />
-                  <span>Grid</span>
+                  <span className="truncate">Grid</span>
                 </button>
               </div>
             </div>

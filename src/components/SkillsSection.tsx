@@ -158,7 +158,7 @@ export const SkillsSection: React.FC = () => {
           </div>
 
           {/* Category Tabs (Without HUD - native tabs serving as indicators) */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch justify-center gap-2 sm:gap-3 mb-12 w-full sm:w-auto">
             {SKILL_CATEGORIES.map((cat) => {
               const isSelected = activeCategory === cat.category;
 
@@ -169,14 +169,15 @@ export const SkillsSection: React.FC = () => {
                     registerUserActivity();
                     setActiveCategory(cat.category);
                   }}
-                  className={`px-4 sm:px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border-2 active:scale-95 ${
+                  className={`min-w-0 min-h-[52px] sm:min-h-0 px-2 sm:px-5 py-2.5 rounded-2xl sm:rounded-xl font-mono text-[10px] sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 border-2 text-center leading-tight active:scale-95 ${
                     isSelected
                       ? "bg-gradient-to-r from-[#059669] to-[#047857] text-white border-[#059669] shadow-lg shadow-emerald-600/25 scale-105"
                       : "bg-[#FFFDF9] text-stone-800 border-[#EADBCA] hover:border-[#059669] hover:text-[#065F46] shadow-sm"
                   }`}
                 >
                   {getCategoryIcon(cat.iconName)}
-                  <span>{cat.category}</span>
+                  <span className="sm:hidden">{cat.mobileLabel ?? cat.category}</span>
+                  <span className="hidden sm:inline">{cat.category}</span>
                 </button>
               );
             })}

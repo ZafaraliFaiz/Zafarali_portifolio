@@ -10,6 +10,8 @@
   html {
     scroll-behavior: auto;
     overflow-anchor: none;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   /* Lenis Smooth Scroll Configuration */
@@ -41,6 +43,7 @@
     background-color: #f8fafc;
     color: #0f172a;
     overflow-x: hidden;
+    max-width: 100%;
     overflow-anchor: none;
   }
 
@@ -56,6 +59,18 @@
   pre,
   .font-mono {
     font-family: var(--font-mono);
+  }
+}
+
+/* Prevent transformed cards, decorative glows, and wide controls from
+   expanding the mobile layout's scrollable width. */
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
   }
 }
 
@@ -193,6 +208,36 @@ section,
 /* Keep touch scrolling on the native compositor. Large blur surfaces are
    especially expensive while a phone is moving the page. */
 @media (max-width: 767px) {
+  /* Compact mobile section rhythm. Desktop keeps the original spacious
+     editorial spacing; phones need the next section to arrive sooner. */
+  #intro,
+  #architecture,
+  #experience,
+  #skills,
+  #research,
+  #education,
+  #contact {
+    padding-top: 3.5rem !important;
+    padding-bottom: 3.5rem !important;
+  }
+
+  #projects {
+    padding-top: 2.5rem !important;
+    padding-bottom: 3.5rem !important;
+  }
+
+  #architecture .mb-10,
+  #projects .mb-10,
+  #skills .mb-14,
+  #research .mb-14,
+  #education .mb-14 {
+    margin-bottom: 1.5rem !important;
+  }
+
+  #intro > div > .grid {
+    row-gap: 2rem;
+  }
+
   .mobile-journey-card-hidden {
     display: none !important;
   }

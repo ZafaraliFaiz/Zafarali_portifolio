@@ -609,6 +609,7 @@ export const EXPERIENCES: Experience[] = [
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     category: "Frontend & Mobile",
+    mobileLabel: "Frontend + Mobile",
     iconName: "smartphone",
     skills: [
       {
@@ -670,6 +671,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     category: "Backend, APIs & Databases",
+    mobileLabel: "Backend + APIs",
     iconName: "server",
     skills: [
       {
@@ -710,6 +712,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     category: "DevOps, Cloud & Infrastructure",
+    mobileLabel: "DevOps + Cloud",
     iconName: "cloud",
     skills: [
       {
@@ -757,6 +760,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     category: "AI, Gen-AI & Research",
+    mobileLabel: "AI + Research",
     iconName: "cpu",
     skills: [
       {
