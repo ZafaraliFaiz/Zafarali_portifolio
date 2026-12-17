@@ -72,9 +72,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           : "bg-transparent py-5 sm:py-6"
       }`}
     >
-      <div className="max-w-[1520px] w-full mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 flex items-center justify-between gap-1.5 sm:gap-3">
+      <div className="max-w-[1520px] w-full mx-auto px-2.5 sm:px-5 lg:px-6 xl:px-8 flex items-center justify-between gap-1 sm:gap-3 overflow-visible">
         {/* Brand Area: Cristiano Ronaldo SUI Celebration Mascot + Clean Brand Anchor */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
           {/* Cristiano Ronaldo Sui Celebration Mascot Anchor */}
           <a
             href="#hero"
@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               alt="Cristiano Ronaldo SIUUU Celebration Mascot"
               loading="eager"
               decoding="async"
-              className="h-14 sm:h-16 lg:h-15 xl:h-18 w-auto object-contain pointer-events-none select-none drop-shadow-md transition-transform duration-300 group-hover/sui:rotate-3"
+              className="h-10 sm:h-16 lg:h-15 xl:h-18 w-auto object-contain pointer-events-none select-none drop-shadow-md transition-transform duration-300 group-hover/sui:rotate-3"
             />
           </a>
 
@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               e.preventDefault();
               scrollToTarget("#hero", { offset: -80 });
             }}
-            className="group flex items-center gap-2 sm:gap-2.5 text-left focus:outline-none focus:ring-2 focus:ring-sky-500 rounded-2xl px-1.5 sm:px-2 py-1.5 hover:bg-slate-100/70 transition-all shrink-0 cursor-pointer"
+            className="group flex items-center gap-1.5 sm:gap-2.5 text-left focus:outline-none focus:ring-2 focus:ring-sky-500 rounded-2xl px-1 sm:px-2 py-1.5 hover:bg-slate-100/70 transition-all min-w-0 cursor-pointer"
             title="Return to Hero Section"
           >
             <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 p-[2px] transition-transform duration-300 group-hover:scale-105 shadow-md shrink-0">
@@ -113,16 +113,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-display font-black text-sm sm:text-base xl:text-lg tracking-tight text-slate-900 group-hover:text-sky-600 transition-colors whitespace-nowrap">
+                <span className="font-display font-black text-xs sm:text-base xl:text-lg tracking-tight text-slate-900 group-hover:text-sky-600 transition-colors truncate max-w-[118px] sm:max-w-none">
                   Zafarali Inamdar
                 </span>
                 <span className="hidden 2xl:inline-block text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border-2 border-sky-300 font-black shadow-sm">
                   v2026
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-600 font-mono tracking-wide font-bold whitespace-nowrap">
+              <p className="hidden sm:block text-[10px] sm:text-[11px] text-slate-600 font-mono tracking-wide font-bold whitespace-nowrap">
                 Full Stack • Mobile • Gen-AI
               </p>
             </div>
@@ -218,11 +218,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile menu trigger */}
-        <div className="flex sm:hidden items-center gap-2">
+        <div className="flex sm:hidden items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={onOpenTerminal}
-            className="p-2 rounded-lg bg-white text-sky-600 border border-slate-200 shadow-sm cursor-pointer"
+            className="p-1.5 rounded-lg bg-white text-sky-600 border border-slate-200 shadow-sm cursor-pointer"
             aria-label="Open Interactive Developer CLI"
           >
             <Terminal className="w-4 h-4" />
@@ -230,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg bg-white text-slate-700 border border-slate-200 hover:text-slate-900 shadow-sm cursor-pointer"
+            className="p-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 hover:text-slate-900 shadow-sm cursor-pointer"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
           >

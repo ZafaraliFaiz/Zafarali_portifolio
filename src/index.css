@@ -190,6 +190,68 @@ section,
   animation: float-subtle 5s ease-in-out infinite 1.8s;
 }
 
+/* Keep touch scrolling on the native compositor. Large blur surfaces are
+   especially expensive while a phone is moving the page. */
+@media (max-width: 767px) {
+  .mobile-journey-card-hidden {
+    display: none !important;
+  }
+
+  .mobile-journey-card-active {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .tech-glyph {
+    left: auto !important;
+    right: auto !important;
+    max-width: 42vw;
+    overflow: hidden;
+    font-size: 8px !important;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    padding: 3px 5px !important;
+    opacity: 0.42 !important;
+    filter: blur(0.18px);
+    background: transparent !important;
+    border-color: currentColor !important;
+    box-shadow: none !important;
+  }
+
+  .tech-glyph[data-glyph-index="0"],
+  .tech-glyph[data-glyph-index="2"],
+  .tech-glyph[data-glyph-index="4"],
+  .tech-glyph[data-glyph-index="6"] {
+    left: 3vw !important;
+  }
+
+  .tech-glyph[data-glyph-index="1"],
+  .tech-glyph[data-glyph-index="3"],
+  .tech-glyph[data-glyph-index="5"],
+  .tech-glyph[data-glyph-index="7"] {
+    right: 3vw !important;
+  }
+
+  .backdrop-blur-xs,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl,
+  [class*="backdrop-blur-"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .blur-3xl,
+  .blur-\[110px\],
+  .blur-\[120px\],
+  .blur-\[130px\] {
+    opacity: 0.45;
+  }
+}
+
 /* ==========================================================================
    Print Styles: Formats Resume into a Clean, Professional 2-Page Document
    Hides all website elements (Hero, Projects, Navbar, Footer, Canvas) so

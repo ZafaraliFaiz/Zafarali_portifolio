@@ -45,6 +45,18 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
 
   const [activeChapter, setActiveChapter] = useState(0);
   const [maxTranslate, setMaxTranslate] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Mobile uses the browser's native vertical flow. Keeping the desktop
+  // scrollytelling transform on touch screens makes every swipe do extra work
+  // and makes the page feel like it is fighting the browser.
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const update = () => setIsMobile(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener("change", update);
+    return () => mediaQuery.removeEventListener("change", update);
+  }, []);
 
   // Chapter 2 interactive simulation: ERP Sales Order Dispatch & Stock Deduction
   const [erpStockCount, setErpStockCount] = useState<number>(450);
@@ -103,6 +115,11 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
   useEffect(() => {
     const measure = () => {
       if (!trackRef.current) return;
+      if (isMobile) {
+        maxTranslateRef.current = 0;
+        setMaxTranslate(0);
+        return;
+      }
       const trackWidth = trackRef.current.scrollWidth;
       const viewWidth = window.innerWidth;
       const maxDist = Math.max(0, trackWidth - viewWidth + 60);
@@ -113,12 +130,17 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, []);
+  }, [isMobile]);
 
   // Sync vertical scroll to horizontal progress via direct DOM transform (ZERO React re-renders during scroll!)
   useEffect(() => {
+    if (isMobile && trackRef.current) {
+      trackRef.current.style.transform = "translate3d(0, 0, 0)";
+    }
+
     const handleScroll = () => {
       if (!containerRef.current) return;
+      if (isMobile) return;
       const rect = containerRef.current.getBoundingClientRect();
       const scrollableDist = containerRef.current.offsetHeight - window.innerHeight;
       if (scrollableDist <= 0) return;
@@ -150,10 +172,15 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isMobile]);
 
   // Jump to specific chapter via vertical scroll positioning
   const scrollToChapter = (index: number) => {
+    if (isMobile) {
+      activeChapterRef.current = index;
+      setActiveChapter(index);
+      return;
+    }
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const scrollableDist = containerRef.current.offsetHeight - window.innerHeight;
@@ -186,6 +213,20 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
     }
     touchStartX.current = null;
   };
+
+  // Keep the mobile carousel telemetry meaningful even though it no longer
+  // derives progress from the page's vertical scroll distance.
+  useEffect(() => {
+    if (!isMobile) return;
+    const progress = activeChapter / 4;
+    if (progressBarRef.current) progressBarRef.current.style.width = `${progress * 100}%`;
+    if (progressTextRef.current) {
+      progressTextRef.current.textContent = `${Math.round(progress * 100)}% Narrative Completed`;
+    }
+    if (progressPercentBadgeRef.current) {
+      progressPercentBadgeRef.current.textContent = `${Math.round(progress * 100)}%`;
+    }
+  }, [activeChapter, isMobile]);
 
   // Simulation helpers
   const handleDispatchOrder = () => {
@@ -225,10 +266,10 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
       id="journey"
       ref={containerRef}
       className="relative w-full"
-      style={{ height: "420vh" }}
+      style={{ height: isMobile ? "auto" : "420vh" }}
     >
       {/* Sticky Fullscreen Scrollytelling Viewport (100dvh for mobile toolbars) */}
-      <div className="sticky top-0 w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between px-3 sm:px-8 py-3.5 sm:py-6 bg-gradient-to-b from-white/80 via-slate-50/75 to-sky-50/60 backdrop-blur-md z-10 relative">
+      <div className="md:sticky md:top-0 w-full h-auto md:h-screen md:h-[100dvh] overflow-visible md:overflow-hidden flex flex-col justify-between px-3 sm:px-8 py-3 sm:py-6 bg-gradient-to-b from-white/95 via-slate-50/90 to-sky-50/80 md:backdrop-blur-md z-10 relative">
         {/* Viewport Ambient Engineering Grid Pattern */}
         <div
           className="absolute inset-0 pointer-events-none opacity-40 z-0"
@@ -244,9 +285,9 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
         <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-sky-400/20 via-slate-300/40 to-indigo-400/20 pointer-events-none z-20" />
 
         {/* Soft Ambient Radial Cosmic Glows in Viewport Corners */}
-        <div className="absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br from-emerald-400/15 via-teal-300/10 to-transparent blur-3xl pointer-events-none z-0" />
-        <div className="absolute -bottom-40 -right-40 w-[34rem] h-[34rem] rounded-full bg-gradient-to-tl from-indigo-400/15 via-purple-400/10 to-transparent blur-3xl pointer-events-none z-0" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[48rem] h-[24rem] rounded-full bg-sky-400/8 blur-[120px] pointer-events-none z-0" />
+        <div className="hidden md:block absolute -top-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br from-emerald-400/15 via-teal-300/10 to-transparent blur-3xl pointer-events-none z-0" />
+        <div className="hidden md:block absolute -bottom-40 -right-40 w-[34rem] h-[34rem] rounded-full bg-gradient-to-tl from-indigo-400/15 via-purple-400/10 to-transparent blur-3xl pointer-events-none z-0" />
+        <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[48rem] h-[24rem] rounded-full bg-sky-400/8 blur-[120px] pointer-events-none z-0" />
         
         {/* Scrollytelling Header */}
         <div className="w-full max-w-7xl mx-auto flex flex-col gap-2 z-30">
@@ -292,12 +333,12 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
           </div>
 
           {/* Chapter Timeline Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto py-2 scrollbar-none">
+          <div className="grid grid-cols-2 md:flex md:flex-nowrap items-center gap-2 overflow-visible md:overflow-x-auto py-2 scrollbar-none">
             {chapters.map((ch, idx) => (
               <button
                 key={ch.id}
                 onClick={() => scrollToChapter(idx)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono transition-all whitespace-nowrap shrink-0 border ${
+                className={`flex items-center gap-2 px-2.5 py-2.5 md:px-3 md:py-1.5 rounded-2xl md:rounded-xl text-[11px] md:text-xs font-mono transition-all whitespace-nowrap shrink-0 border text-left ${
                   activeChapter === idx
                     ? "bg-slate-900 text-white font-bold border-slate-900 shadow-sm scale-[1.02]"
                     : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900 font-medium"
@@ -312,7 +353,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
           {/* Architectural Stage Meter & Segmented CAD Stepper Track */}
           <div className="flex flex-col gap-1.5 mt-1">
             {/* Stage Telemetry Metadata Row */}
-            <div className="flex items-center justify-between text-[11px] font-mono font-bold px-0.5">
+            <div className="flex items-center justify-between text-[11px] font-mono font-bold px-2.5 py-2 rounded-xl bg-white/75 border border-slate-200/80 shadow-sm">
               <div className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
                 <span className="text-sky-700 uppercase tracking-wider">
@@ -378,13 +419,13 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
 
         {/* The Horizontal Scrolling Track (with Touch Swipe Support) */}
         <div
-          className="w-full overflow-visible my-auto z-10 py-2 touch-pan-y relative"
+          className="w-full overflow-visible md:my-auto z-10 py-2 relative"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           <div
             ref={trackRef}
-            className="flex items-center gap-6 sm:gap-8 will-change-transform transition-transform duration-75 ease-out relative"
+            className="flex flex-col md:flex-row items-stretch md:items-center gap-6 md:gap-8 md:will-change-transform md:transition-transform md:duration-75 md:ease-out relative"
             style={{
               transform: "translate3d(0, 0, 0)",
             }}
@@ -397,7 +438,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 01: Academic Rigor & CS Foundations              */}
             {/* ======================================================== */}
-            <div className="w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative">
+            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 0 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 01 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-emerald-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 01
@@ -508,7 +549,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 02: Enterprise ERP Billing & Inventory           */}
             {/* ======================================================== */}
-            <div className="w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative">
+            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 1 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 02 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-amber-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 02
@@ -631,7 +672,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 03: Offline-First Mobile Resilience & Published  */}
             {/* ======================================================== */}
-            <div className="w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative">
+            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 2 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 03 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-sky-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 03
@@ -746,7 +787,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 04: Applied Gen-AI & Peer-Reviewed Research      */}
             {/* ======================================================== */}
-            <div className="w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative">
+            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 3 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 04 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-purple-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 04
@@ -836,7 +877,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 05: Cloud Infrastructure & Scale                 */}
             {/* ======================================================== */}
-            <div className="w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative">
+            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 4 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 05 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-blue-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 05
@@ -940,11 +981,12 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
         </div>
 
         {/* Scrollytelling Bottom Flow Navigation Footer */}
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between pt-2 border-t border-slate-200/80 z-30 text-xs font-mono text-slate-500">
+        <div className="hidden md:flex w-full max-w-7xl mx-auto items-center justify-between pt-2 border-t border-slate-200/80 z-30 text-xs font-mono text-slate-500">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping" />
             <span className="text-[11px] text-slate-500">
-              Scroll down or drag horizontally to advance through narrative
+              <span className="md:hidden">Scroll down to explore the journey</span>
+              <span className="hidden md:inline">Scroll down or drag horizontally to advance through narrative</span>
             </span>
           </div>
 

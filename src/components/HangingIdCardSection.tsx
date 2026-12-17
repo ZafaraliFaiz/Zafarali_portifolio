@@ -290,7 +290,7 @@ export const HangingIdCardSection: React.FC<HangingIdCardSectionProps> = ({
             </p>
 
             {/* Core skill pills */}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-1 w-full max-w-xl">
               {[
                 { name: 'React.js & Next.js', icon: Layers, color: 'text-sky-600 bg-sky-50 border-sky-300' },
                 { name: 'React Native & Expo', icon: Smartphone, color: 'text-indigo-600 bg-indigo-50 border-indigo-300' },
@@ -303,10 +303,12 @@ export const HangingIdCardSection: React.FC<HangingIdCardSectionProps> = ({
                 return (
                   <span
                     key={idx}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-xs font-mono font-bold shadow-2xs ${pill.color}`}
+                    className={`inline-flex min-w-0 w-full sm:w-auto items-center justify-start gap-1.5 px-2.5 sm:px-3 py-2 rounded-2xl border-2 text-[10px] sm:text-xs font-mono font-bold shadow-2xs ${pill.color}`}
                   >
-                    <IconComponent className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>{pill.name}</span>
+                    <span className="flex items-center justify-center w-6 h-6 rounded-lg bg-white/70 shrink-0">
+                      <IconComponent className="w-3.5 h-3.5 stroke-[2.5]" />
+                    </span>
+                    <span className="truncate">{pill.name}</span>
                   </span>
                 );
               })}

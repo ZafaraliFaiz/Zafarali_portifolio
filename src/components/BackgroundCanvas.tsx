@@ -470,6 +470,8 @@ const TECH_GLYPHS: TechGlyphConfig[] = [
 export const BackgroundCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const glyphRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const isMobileViewport =
+    typeof window !== "undefined" && window.innerWidth < 768;
   const mouse = useMouseParallax(0.06);
   const mouseRef = useRef(mouse);
   mouseRef.current = mouse;
@@ -514,6 +516,16 @@ export const BackgroundCanvas: React.FC = () => {
     if (!ctx) return;
 
     const isMobile = window.innerWidth < 768;
+
+    // The canvas is purely decorative. On phones it competes with native
+    // scrolling for a frame on every tick, so leave the content compositor
+    // alone and let the lightweight CSS backgrounds do the work.
+    if (isMobile) {
+      canvas.style.display = "none";
+      return () => {
+        canvas.style.display = "";
+      };
+    }
 
     let animationFrameId: number;
     let width = (canvas.width = window.innerWidth);
@@ -2078,11 +2090,16 @@ export const BackgroundCanvas: React.FC = () => {
             ref={(el) => {
               glyphRefs.current[index] = el;
             }}
-            className={`absolute top-0 ${glyph.horizontalPos} ${glyph.colorClasses} font-mono text-[11px] font-bold tracking-wider select-none will-change-transform hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border shadow-xs backdrop-blur-[2px] transition-opacity duration-700 pointer-events-none ${
+            className={`tech-glyph absolute top-0 ${glyph.horizontalPos} ${glyph.colorClasses} font-mono text-[11px] font-bold tracking-wider select-none will-change-transform hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border shadow-xs backdrop-blur-[2px] transition-opacity duration-700 pointer-events-none ${
               isFullCosmos ? "opacity-0" : "opacity-100"
             }`}
+            data-glyph-index={index}
             style={{
-              display: "none",
+              display:
+                isMobileViewport && index < 8 ? "flex" : "none",
+              top: isMobileViewport
+                ? `${12 + ((index * 17) % 74)}vh`
+                : undefined,
             }}
           >
             {glyph.hasPulse && (
