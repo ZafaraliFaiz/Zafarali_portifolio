@@ -252,7 +252,7 @@ export const HangingIdCardSection: React.FC<HangingIdCardSectionProps> = ({
   const anchorY = physicsRef.current.anchorY || 10;
 
   return (
-    <section id="intro" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-24">
+    <section id="intro" className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-24">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           

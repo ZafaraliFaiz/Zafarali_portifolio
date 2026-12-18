@@ -135,7 +135,7 @@ export const SkillsSection: React.FC = () => {
     <section
       id="skills"
       ref={sectionRef}
-      className="py-24 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-hidden"
+      className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         {/* Header & Category Tabs */}

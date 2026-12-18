@@ -282,7 +282,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   return (
     <section
       id="projects"
-      className="pt-8 sm:pt-10 pb-20 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-x-clip"
+      className="pt-8 sm:pt-10 pb-12 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}

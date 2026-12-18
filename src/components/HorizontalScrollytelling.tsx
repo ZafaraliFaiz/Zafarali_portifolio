@@ -35,6 +35,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
   onOpenTerminal,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const progressTextRef = useRef<HTMLSpanElement | null>(null);
@@ -44,14 +45,16 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
   const touchStartX = useRef<number | null>(null);
 
   const [activeChapter, setActiveChapter] = useState(0);
-  const [maxTranslate, setMaxTranslate] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
 
   // Mobile uses the browser's native vertical flow. Keeping the desktop
   // scrollytelling transform on touch screens makes every swipe do extra work
   // and makes the page feel like it is fighting the browser.
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    // The layout breakpoint is viewport-based. A coarse pointer can also be
+    // present on a full-size desktop touchscreen, where horizontal
+    // scrollytelling should remain enabled.
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
     const update = () => setIsMobile(mediaQuery.matches);
     update();
     mediaQuery.addEventListener("change", update);
@@ -113,23 +116,41 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
 
   // Measure track width and calculate maximum horizontal travel
   useEffect(() => {
+    let measureFrame: number | null = null;
+
     const measure = () => {
       if (!trackRef.current) return;
       if (isMobile) {
         maxTranslateRef.current = 0;
-        setMaxTranslate(0);
+        if (containerRef.current) containerRef.current.style.height = "auto";
         return;
       }
-      const trackWidth = trackRef.current.scrollWidth;
-      const viewWidth = window.innerWidth;
-      const maxDist = Math.max(0, trackWidth - viewWidth + 60);
+
+      // Each chapter stops at the same inset, including DevOps & Scale.
+      const lastCard = trackRef.current.lastElementChild as HTMLElement;
+      const maxDist = lastCard.offsetLeft;
       maxTranslateRef.current = maxDist;
-      setMaxTranslate(maxDist);
+      if (containerRef.current) {
+        // The pinned interval and horizontal travel use the same pixel range.
+        // Keeping these values identical guarantees the final card lands at
+        // the end of the pin instead of leaving a blank tail after chapter 4.
+        containerRef.current.style.height = `${(stickyRef.current?.offsetHeight ?? window.innerHeight) + maxDist}px`;
+      }
     };
 
     measure();
+    measureFrame = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const resizeObserver = trackRef.current
+      ? new ResizeObserver(measure)
+      : null;
+    if (resizeObserver && trackRef.current) resizeObserver.observe(trackRef.current);
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      if (measureFrame !== null) cancelAnimationFrame(measureFrame);
+      resizeObserver?.disconnect();
+    };
   }, [isMobile]);
 
   // Sync vertical scroll to horizontal progress via direct DOM transform (ZERO React re-renders during scroll!)
@@ -142,7 +163,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
       if (!containerRef.current) return;
       if (isMobile) return;
       const rect = containerRef.current.getBoundingClientRect();
-      const scrollableDist = containerRef.current.offsetHeight - window.innerHeight;
+      const scrollableDist = maxTranslateRef.current;
       if (scrollableDist <= 0) return;
 
       const scrolled = -rect.top;
@@ -150,7 +171,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
 
       // Direct DOM updates: 120 FPS buttery smooth without triggering React component tree re-renders
       if (trackRef.current) {
-        trackRef.current.style.transform = `translate3d(-${normProgress * maxTranslateRef.current}px, 0, 0)`;
+        trackRef.current.style.transform = `translate3d(-${Math.min(maxTranslateRef.current, normProgress * maxTranslateRef.current)}px, 0, 0)`;
       }
       if (progressBarRef.current) {
         progressBarRef.current.style.width = `${normProgress * 100}%`;
@@ -162,7 +183,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
         progressPercentBadgeRef.current.textContent = `${Math.round(normProgress * 100)}%`;
       }
 
-      const chapterIdx = Math.min(4, Math.floor(normProgress * 5));
+      const chapterIdx = Math.min(4, Math.round(normProgress * 4));
       if (chapterIdx !== activeChapterRef.current) {
         activeChapterRef.current = chapterIdx;
         setActiveChapter(chapterIdx);
@@ -183,9 +204,9 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
     }
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const scrollableDist = containerRef.current.offsetHeight - window.innerHeight;
-    const targetScrollY = window.scrollY + rect.top + (index / 4.2) * scrollableDist;
-    scrollToTarget(targetScrollY, { duration: 1.15 });
+    const scrollableDist = maxTranslateRef.current;
+    const targetScrollY = window.scrollY + rect.top + (index / 4) * scrollableDist;
+    scrollToTarget(targetScrollY, { duration: 0.9, offset: 0 });
   };
 
   const handlePrev = () => {
@@ -266,10 +287,13 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
       id="journey"
       ref={containerRef}
       className="relative w-full"
-      style={{ height: isMobile ? "auto" : "420vh" }}
+      style={{ height: isMobile ? "auto" : undefined }}
     >
       {/* Sticky Fullscreen Scrollytelling Viewport (100dvh for mobile toolbars) */}
-      <div className="md:sticky md:top-0 w-full h-auto md:h-screen md:h-[100dvh] overflow-visible md:overflow-hidden flex flex-col justify-between px-3 sm:px-8 py-3 sm:py-6 bg-gradient-to-b from-white/95 via-slate-50/90 to-sky-50/80 md:backdrop-blur-md z-10 relative">
+      <div
+        ref={stickyRef}
+        className="md:sticky md:top-0 w-full h-auto md:h-screen md:h-[100dvh] overflow-visible md:overflow-hidden flex flex-col justify-between px-3 sm:px-8 py-3 sm:py-5 bg-gradient-to-b from-white/95 via-slate-50/90 to-sky-50/80 md:backdrop-blur-md z-10 relative"
+      >
         {/* Viewport Ambient Engineering Grid Pattern */}
         <div
           className="absolute inset-0 pointer-events-none opacity-40 z-0"
@@ -353,7 +377,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
           {/* Architectural Stage Meter & Segmented CAD Stepper Track */}
           <div className="flex flex-col gap-1.5 mt-1">
             {/* Stage Telemetry Metadata Row */}
-            <div className="flex items-center justify-between text-[11px] font-mono font-bold px-2.5 py-2 rounded-xl bg-white/75 border border-slate-200/80 shadow-sm">
+            <div className="flex items-center justify-between text-[11px] font-mono font-bold px-2.5 py-2 md:px-0 md:py-0 rounded-xl md:rounded-none bg-white/75 md:bg-transparent border border-slate-200/80 md:border-0 shadow-sm md:shadow-none">
               <div className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
                 <span className="text-sky-700 uppercase tracking-wider">
@@ -419,13 +443,13 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
 
         {/* The Horizontal Scrolling Track (with Touch Swipe Support) */}
         <div
-          className="w-full overflow-visible md:my-auto z-10 py-2 relative"
+          className="w-full overflow-visible md:my-auto z-10 py-2 touch-pan-y relative"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           <div
             ref={trackRef}
-            className="flex flex-col md:flex-row items-stretch md:items-center gap-6 md:gap-8 md:will-change-transform md:transition-transform md:duration-75 md:ease-out relative"
+            className="flex flex-col md:flex-row items-stretch md:items-center gap-4 sm:gap-5 md:will-change-transform relative"
             style={{
               transform: "translate3d(0, 0, 0)",
             }}
@@ -438,7 +462,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 01: Academic Rigor & CS Foundations              */}
             {/* ======================================================== */}
-            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 0 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
+            <div className={`journey-card w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative ${activeChapter === 0 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 01 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-emerald-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 01
@@ -549,7 +573,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 02: Enterprise ERP Billing & Inventory           */}
             {/* ======================================================== */}
-            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 1 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
+            <div className={`journey-card w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative ${activeChapter === 1 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 02 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-amber-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 02
@@ -672,7 +696,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 03: Offline-First Mobile Resilience & Published  */}
             {/* ======================================================== */}
-            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 2 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
+            <div className={`journey-card w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative ${activeChapter === 2 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 03 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-sky-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 03
@@ -787,7 +811,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 04: Applied Gen-AI & Peer-Reviewed Research      */}
             {/* ======================================================== */}
-            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 3 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
+            <div className={`journey-card w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative ${activeChapter === 3 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 04 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-purple-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 04
@@ -877,7 +901,7 @@ export const HorizontalScrollytelling: React.FC<HorizontalScrollytellingProps> =
             {/* ======================================================== */}
             {/* CHAPTER 05: Cloud Infrastructure & Scale                 */}
             {/* ======================================================== */}
-            <div className={`journey-card w-full md:w-[86vw] max-w-[900px] min-w-0 md:min-w-[280px] shrink-0 relative ${activeChapter === 4 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
+            <div className={`journey-card w-[88vw] sm:w-[86vw] max-w-[900px] min-w-[280px] shrink-0 relative ${activeChapter === 4 ? "mobile-journey-card-active" : "mobile-journey-card-hidden"}`}>
               {/* Chapter 05 Background Watermark Number & Themed Aura */}
               <div className="absolute -top-14 sm:-top-18 -left-4 sm:-left-8 text-[12rem] sm:text-[16rem] lg:text-[20rem] font-black font-display text-blue-950/[0.04] pointer-events-none select-none z-0 leading-none tracking-tighter">
                 05

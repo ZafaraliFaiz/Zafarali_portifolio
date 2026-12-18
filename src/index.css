@@ -42,7 +42,8 @@
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
-    overflow-x: hidden;
+    /* Clip wide artwork without making body the Journey panel's scroll container. */
+    overflow-x: clip;
     max-width: 100%;
     overflow-anchor: none;
   }
@@ -226,6 +227,16 @@ section,
     padding-bottom: 3.5rem !important;
   }
 
+  /* The journey already contains its own card-stage spacing. Keep the next
+     architecture section close to it on narrow screens. */
+  #journey {
+    margin-bottom: 1.25rem;
+  }
+
+  #architecture {
+    padding-top: 2rem !important;
+  }
+
   #architecture .mb-10,
   #projects .mb-10,
   #skills .mb-14,
@@ -245,6 +256,7 @@ section,
   .mobile-journey-card-active {
     display: block !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
 
   .tech-glyph {

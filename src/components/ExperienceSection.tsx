@@ -148,7 +148,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ onOpenProj
   };
 
   return (
-    <section id="experience" ref={sectionRef} className="py-28 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-hidden">
+    <section id="experience" ref={sectionRef} className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 relative z-10 scroll-mt-20 overflow-hidden">
       
       {/* Background Architectural Grid Lines */}
       <div 
